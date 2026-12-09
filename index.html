@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a Remix match</title>
+<meta property="og:title" content="Join a Remix match">
+<meta property="og:description" content="Opens Remix and joins the host's lobby.">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #0b0e16; color: #e8e6df; font: 16px system-ui, sans-serif; }
+  main { text-align: center; padding: 24px; }
+  h1 { font: 700 40px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: 2px; margin: 0 0 20px; }
+  a.key { display: inline-block; padding: 14px 28px; background: #c6ff3d; color: #0b0e16; font-weight: 800; letter-spacing: 1px; text-decoration: none; border-radius: 6px; }
+  p { color: #8b90a0; margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>REMIX</h1>
+  <a class="key" id="open" hidden>OPEN IN REMIX</a>
+  <p id="note">This invite link has no room code.</p>
+</main>
+<script>
+  // The room code rides after "#", which browsers never send to this site.
+  const code = location.hash.slice(1);
+  if (/^[0-9a-fA-F]{64}$/.test(code)) {
+    const link = "remix://join/" + code;
+    const open = document.getElementById("open");
+    open.href = link;
+    open.hidden = false;
+    document.getElementById("note").textContent = "No Remix yet? Ask the host for it.";
+    location.href = link;
+  }
+</script>
+</body>
+</html>
