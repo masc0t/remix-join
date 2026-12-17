@@ -29,7 +29,27 @@
     const open = document.getElementById("open");
     open.href = link;
     open.hidden = false;
-    document.getElementById("note").textContent = "No Remix yet? Ask the host for it.";
+    const note = document.getElementById("note");
+    note.textContent = "No Remix yet? Ask the host for it.";
+    // Once Remix takes the link it comes to the front and this tab loses focus: then the tab has
+    // done its job and closes. A browser only lets a page close a tab it opened fresh (a link from
+    // Discord or a chat is), so where it refuses, the note says the tab can go.
+    let handed = false;
+    const done = () => {
+      if (!handed) return;
+      handed = false;
+      window.close();
+      setTimeout(() => { note.textContent = "Remix has the invite. You can close this tab."; }, 300);
+    };
+    const hand = () => {
+      handed = true;
+      // Remix comes up within seconds; a tab left later was left by hand, perhaps with no Remix.
+      setTimeout(() => { handed = false; }, 15000);
+      window.addEventListener("blur", done, { once: true });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) done(); }, { once: true });
+    };
+    open.addEventListener("click", hand);
+    hand();
     location.href = link;
   }
 </script>
