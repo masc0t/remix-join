@@ -89,7 +89,9 @@
       a.href = "remix-starter.exe";
       a.download = name ? `Remix for ${name} ${code}.exe` : `Remix ${code}.exe`;
       a.click();
-      how.textContent = "Open the file once it is down and leave its name as it is. It gets Remix from your host. Windows may warn that it doesn't know the file: More info, then Run anyway.";
+      // Edge holds back a program few people have downloaded, and hides how to keep it.
+      const held = /Edg\//.test(navigator.userAgent) ? "Edge holds the file back at first. In its Downloads list, point at the file, press the three dots, then Keep, then the arrow beside Delete, then Keep anyway. " : "";
+      how.textContent = held + "Open the file once it is down and leave its name as it is. It gets Remix from your host. Windows may warn that it doesn't know the file: More info, then Run anyway.";
     });
   }
 </script>
