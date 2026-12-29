@@ -82,9 +82,6 @@
       a.href = "remix-starter.exe";
       a.download = "Remix.exe";
       a.click();
-      // Edge holds back a program few people have downloaded, and hides how to keep it.
-      const held = /Edg\//.test(navigator.userAgent) ? "Edge holds the file back at first. In its Downloads list, point at the file, press the three dots, then Keep, then the arrow beside Delete, then Keep anyway. " : "";
-      how.textContent = held + "Open Remix.exe once it is down and type your name. Your invite is copied, so its box is filled in: if not, paste this page's link there. Windows may warn that it doesn't know the file: More info, then Run anyway.";
     });
   }
 </script>
