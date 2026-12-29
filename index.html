@@ -15,10 +15,7 @@
   p { color: #8b90a0; margin: 18px 0 0; }
   #get { margin-top: 44px; }
   #get h2 { font-size: 20px; margin: 0 0 14px; }
-  #get form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  input, button { font: inherit; border: 0; border-radius: 6px; padding: 12px 16px; color: inherit; background: #1b2030; }
-  input { width: 180px; }
-  input::placeholder { color: #8b90a0; }
+  button { font: inherit; border: 0; border-radius: 6px; padding: 12px 16px; color: inherit; background: #1b2030; }
   button { background: #2c3450; font-weight: 700; cursor: pointer; }
   button:hover { background: #39436a; }
   #get p { max-width: 400px; margin-inline: auto; line-height: 1.5; }
@@ -31,10 +28,7 @@
   <p id="note">This invite link has no room code.</p>
   <section id="get" hidden>
     <h2>New here?</h2>
-    <form id="ask">
-      <input id="name" maxlength="20" required autocomplete="nickname" placeholder="Your name" aria-label="Your name">
-      <button>Get Remix</button>
-    </form>
+    <button id="ask">Get Remix</button>
     <p id="how">Your host has to be online to let you in.</p>
   </section>
 </main>
@@ -69,8 +63,8 @@
     hand();
     location.href = link;
 
-    // Someone with no Remix gets the starter, which holds nothing of Remix's own: it reads the room
-    // code and the name from its file name, and fetches Remix from the host once they let it in.
+    // Someone with no Remix gets the starter, which holds nothing of Remix's own: it takes this
+    // invite from the clipboard, asks for a name, and fetches Remix from the host once they let it in.
     const get = document.getElementById("get");
     const how = document.getElementById("how");
     get.hidden = false;
@@ -81,17 +75,16 @@
     // The browser asking where to save it takes the focus too: that is no Remix opening.
     get.addEventListener("pointerdown", () => { handed = false; });
     get.addEventListener("focusin", () => { handed = false; });
-    document.getElementById("ask").addEventListener("submit", (e) => {
-      e.preventDefault();
-      // What a Windows file name can't have goes, and a run of hex as long as a code can't be typed here.
-      const name = document.getElementById("name").value.replace(/[^\p{L}\p{N} _-]/gu, "").trim();
+    document.getElementById("ask").addEventListener("click", async () => {
+      // Where the browser won't copy, the starter's box is empty and the link is pasted there.
+      await navigator.clipboard.writeText(location.href).catch(() => {});
       const a = document.createElement("a");
       a.href = "remix-starter.exe";
-      a.download = name ? `Remix for ${name} ${code}.exe` : `Remix ${code}.exe`;
+      a.download = "Remix.exe";
       a.click();
       // Edge holds back a program few people have downloaded, and hides how to keep it.
       const held = /Edg\//.test(navigator.userAgent) ? "Edge holds the file back at first. In its Downloads list, point at the file, press the three dots, then Keep, then the arrow beside Delete, then Keep anyway. " : "";
-      how.textContent = held + "Open the file once it is down and leave its name as it is. It gets Remix from your host. Windows may warn that it doesn't know the file: More info, then Run anyway.";
+      how.textContent = held + "Open Remix.exe once it is down and type your name. Your invite is copied, so its box is filled in: if not, paste this page's link there. Windows may warn that it doesn't know the file: More info, then Run anyway.";
     });
   }
 </script>
