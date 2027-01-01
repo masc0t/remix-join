@@ -19,6 +19,7 @@
   button { background: #2c3450; font-weight: 700; cursor: pointer; }
   button:hover { background: #39436a; }
   #get p { max-width: 400px; margin-inline: auto; line-height: 1.5; }
+  #command:not([hidden]) { display: block; max-width: 520px; margin: 0 auto 14px; padding: 12px; background: #1b2030; border-radius: 6px; font: 14px/1.5 ui-monospace, monospace; text-align: left; overflow-wrap: anywhere; user-select: all; }
 </style>
 </head>
 <body>
@@ -28,6 +29,7 @@
   <p id="note">This invite link has no room code.</p>
   <section id="get" hidden>
     <h2>New here?</h2>
+    <code id="command" hidden></code>
     <button id="ask">Get Remix</button>
     <p id="how">Your host has to be online to let you in.</p>
   </section>
@@ -68,14 +70,28 @@
     const get = document.getElementById("get");
     const how = document.getElementById("how");
     get.hidden = false;
-    if (!/Windows/.test(navigator.userAgent)) {
-      document.getElementById("ask").hidden = true;
-      how.textContent = "Remix is for PCs. Open this link on a Windows one, or ask your host for the Linux copy.";
+    const ask = document.getElementById("ask");
+    const linux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+    if (linux) {
+      // The same starter as a script: it takes the invite from the command and asks the rest itself.
+      const command = document.getElementById("command");
+      command.textContent = "curl -fsSL " + new URL("remix-join.sh", location.href.split("#")[0]) + " | bash -s -- " + code;
+      command.hidden = false;
+      ask.textContent = "Copy command";
+      how.textContent = "Run it in a terminal to get Remix from your host. They have to be online to let you in.";
+    } else if (!/Windows/.test(navigator.userAgent)) {
+      ask.hidden = true;
+      how.textContent = "Remix is for PCs. Open this link on one with Windows or Linux.";
     }
     // The browser asking where to save it takes the focus too: that is no Remix opening.
     get.addEventListener("pointerdown", () => { handed = false; });
     get.addEventListener("focusin", () => { handed = false; });
-    document.getElementById("ask").addEventListener("click", async () => {
+    ask.addEventListener("click", async () => {
+      if (linux) {
+        const copied = await navigator.clipboard.writeText(document.getElementById("command").textContent).then(() => true, () => false);
+        ask.textContent = copied ? "Copied" : "Select it above and copy it";
+        return;
+      }
       // Where the browser won't copy, the starter's box is empty and the link is pasted there.
       await navigator.clipboard.writeText(location.href).catch(() => {});
       const a = document.createElement("a");
